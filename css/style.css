@@ -640,6 +640,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .link-card:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 14px 0 var(--c); }
 .lc-yt { --c: #FF4E45; }
 .lc-x { --c: #333; }
+.lc-tt { --c: #25C2CC; }
+.lc-booth { --c: #FC4D50; }
 .lc-wish { --c: var(--hy-pink); }
 /* 枚数が奇数のときは、最後の1枚を真ん中に置く */
 .link-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
