@@ -155,14 +155,40 @@ if ("IntersectionObserver" in window && !reduceMotion) {
 }
 
 // ---------- 動画のタブ（新着／配信アーカイブ／ショート） ----------
+// 配信アーカイブは data/movies.json（予約枠を除いた一覧。1時間ごとに自動更新）を使う。
+// 新着・ショートはYouTubeの自動の一覧のまま（新着は予約枠も出してよい）。
+// 読めなかったときは、YouTubeの自動の一覧（予約枠も入る）で代わりに出す。
 const movieFrame = document.querySelector(".movie-frame iframe");
+let movies = null;
 
-document.querySelectorAll(".movie-tabs button").forEach((tab, _, tabs) =>
-  tab.addEventListener("click", () => {
-    tabs.forEach((t) => t.setAttribute("aria-selected", t === tab));
-    movieFrame.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${tab.dataset.list}`;
-  })
-);
+const movieUrl = (tab) => {
+  const ids = movies?.[tab.dataset.feed];
+  if (ids?.length) {
+    const rest = ids.slice(1).join(",");
+    return `https://www.youtube-nocookie.com/embed/${ids[0]}${rest ? `?playlist=${rest}` : ""}`;
+  }
+  return `https://www.youtube-nocookie.com/embed/videoseries?list=${tab.dataset.list}`;
+};
+
+if (movieFrame) {
+  const tabs = [...document.querySelectorAll(".movie-tabs button")];
+  tabs.forEach((tab) =>
+    tab.addEventListener("click", () => {
+      tabs.forEach((t) => t.setAttribute("aria-selected", t === tab));
+      movieFrame.src = movieUrl(tab);
+    })
+  );
+
+  fetch("data/movies.json", { cache: "no-cache" })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (!data) return;
+      movies = data;
+      const current = tabs.find((t) => t.getAttribute("aria-selected") === "true");
+      if (current?.dataset.feed) movieFrame.src = movieUrl(current);
+    })
+    .catch(() => {});
+}
 
 // ---------- ギャラリーの拡大表示 ----------
 const lightbox = document.querySelector(".lightbox");
