@@ -444,6 +444,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 0 4px 8px;
   border-bottom: 2px dotted #E8DFC8;
 }
+/* ここから下のまとまりの前に、1行ぶんのすき間を空ける */
+.profile-list .pl-gap { margin-top: 1.2em; }
 /* X のハッシュタグっぽく青くする（押すとコピーできる） */
 .hashtag {
   color: #1D9BF0;
